@@ -1,0 +1,29 @@
+version: "3.8"
+ 
+services:
+  postgres:
+    image: postgis/postgis:15-3.3    # PostgreSQL 15 + PostGIS 3.3 preinstalled
+    container_name: safemap-postgres
+    environment:
+      POSTGRES_DB: safemap
+      POSTGRES_USER: admin
+      POSTGRES_PASSWORD: safemap123
+    ports:
+      - "5432:5432"                  # Your PC port : Container port
+    volumes:
+      - pgdata:/var/lib/postgresql/data  # Data persists across restarts
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U admin -d safemap"]
+      interval: 10s
+      retries: 5
+ 
+  redis:
+    image: redis:7-alpine
+    container_name: safemap-redis
+    ports:
+      - "6379:6379"
+    command: redis-server --appendonly yes  # Persist data to disk
+ 
+volumes:
+  pgdata:
+
